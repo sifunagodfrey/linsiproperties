@@ -1,0 +1,154 @@
+/* -------------------
+   Fonts
+   Headings (H1, H2): Nunito Bold
+   Subheaders: Nunito Semi-Bold
+   Body text: Quicksand Regular
+   Buttons and labels: Rubik Medium
+------------------- */
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Quicksand:wght@400;500;600&family=Rubik:wght@400;500;600&display=swap");
+
+/* -------------------
+   Font Awesome 
+------------------- */
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+
+/* -------------------
+   Tailwind
+------------------- */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -------------------
+   Theme Variables (HEX BASED)
+   Single source of truth for brand colors and fonts.
+------------------- */
+:root {
+    --primary-color: #004274;
+    --primary-dark: #004274;
+    --primary-light: #ECEEFB;
+    --secondary-color: #00AEFF;
+    --secondary-dark: #0088CC;
+    --secondary-light: #F3EDFF;
+    --background-color: #ffffff;
+    --text-color: #111827;
+
+    /* UI Colors */
+    --muted-color: #6b7280;
+    --border-color: #e5e7eb;
+
+    /* Typography */
+    --font-heading: "Nunito", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Quicksand", ui-sans-serif, system-ui, sans-serif;
+    --font-ui: "Rubik", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* -------------------
+   Global Typography
+------------------- */
+@layer base {
+    html {
+        font-family: var(--font-body);
+        font-weight: 400;
+    }
+
+    h1,
+    h2 {
+        font-family: var(--font-heading);
+        font-weight: 700;
+    }
+
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: var(--font-heading);
+        font-weight: 600;
+    }
+
+    button,
+    label,
+    .btn,
+    input[type="submit"],
+    input[type="button"] {
+        font-family: var(--font-ui);
+        font-weight: 500;
+    }
+}
+
+/* Dark mode theme */
+.dark {
+    --primary-color: #004274;
+    --secondary-color: #00AEFF;
+    --background-color: #111827;
+    --text-color: #f3f4f6;
+
+    --muted-color: #9ca3af;
+    --border-color: #374151;
+}
+
+/* -------------------
+   Hide Scrollbar (Clean UI)
+------------------- */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* -------------------
+   Sidebar Transitions
+------------------- */
+.sidebar-transition {
+    transition: width 0.3s ease;
+}
+
+/* -------------------
+   Sidebar Icon System
+------------------- */
+aside i {
+    color: var(--muted-color);
+    transition: color 0.2s ease;
+}
+
+aside a:hover i,
+aside button:hover i {
+    color: var(--primary-color);
+}
+
+aside a.bg-primary-light i {
+    color: var(--primary-color);
+}
+
+/* -------------------
+   Dropdown / Hover Panel Elevation Fix
+------------------- */
+.dropdown-panel {
+    z-index: 9999;
+}
+
+/* -------------------
+   Alpine JS Cloak Fix
+------------------- */
+[x-cloak] {
+    display: none !important;
+}
+
+/* -------------------
+   Smooth Scroll Behavior
+------------------- */
+html {
+    scroll-behavior: smooth;
+}
+
+/* -------------------
+   Base Theme Application
+------------------- */
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-family: var(--font-body);
+}
