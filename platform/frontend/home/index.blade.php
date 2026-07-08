@@ -102,12 +102,12 @@
                 {{-- <div class="grid grid-cols-2 gap-3 w-full max-w-md">
                     <a href="{{ route('frontend.for-sale') }}"
                         class="bg-white/10 border border-white/25 backdrop-blur rounded-xl px-4 py-3 text-center hover:bg-white/20 transition">
-                        <p class="text-xl font-bold text-white mb-0.5">{{ number_format($forSaleCount) }}</p>
+                        <p class="text-xl font-bold text-white mb-0.5">{{ number_format($forSaleCount) }}+</p>
                         <p class="text-xs font-medium text-white/85">Properties for Sale</p>
                     </a>
                     <a href="{{ route('frontend.for-rent') }}"
                         class="bg-white/10 border border-white/25 backdrop-blur rounded-xl px-4 py-3 text-center hover:bg-white/20 transition">
-                        <p class="text-xl font-bold text-white mb-0.5">{{ number_format($forRentCount) }}</p>
+                        <p class="text-xl font-bold text-white mb-0.5">{{ number_format($forRentCount) }}+</p>
                         <p class="text-xs font-medium text-white/85">Properties for Rent</p>
                     </a>
                 </div> --}}
@@ -141,7 +141,7 @@
                                 </span>
                                 <span>
                                     <span class="block text-sm font-semibold text-text">{{ $category->name }}</span>
-                                    <span class="block text-xs text-muted">{{ $category->properties_count }}
+                                    <span class="block text-xs text-muted">{{ $category->properties_count }}+
                                         listings</span>
                                 </span>
                             </a>
@@ -175,7 +175,7 @@
                                 class="bg-white border border-border rounded-[11px] p-4 text-center hover:border-primary hover:shadow-md transition">
                                 <i class="fas fa-location-dot text-primary mb-2"></i>
                                 <p class="text-sm font-semibold text-text">{{ $town->name }}</p>
-                                <p class="text-xs text-muted">{{ $town->active_property_count }} listings</p>
+                                <p class="text-xs text-muted">{{ $town->active_property_count }}+ listings</p>
                             </a>
                         @endforeach
                     </div>

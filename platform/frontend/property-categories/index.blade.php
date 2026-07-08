@@ -27,7 +27,7 @@
                         <i class="{{ $category->icon ?: 'fas fa-house' }} text-lg"></i>
                     </span>
                     <p class="text-sm font-bold text-text mb-1">{{ $category->name }}</p>
-                    <p class="text-xs text-muted">{{ $category->properties_count }} listings</p>
+                    <p class="text-xs text-muted">{{ $category->properties_count }}+ listings</p>
                 </a>
             @endforeach
         </div>

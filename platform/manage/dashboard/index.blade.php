@@ -16,12 +16,12 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <div class="rounded-[11px] border border-border bg-white p-5">
             <p class="text-xs uppercase tracking-wide text-muted mb-1">Active Listings</p>
-            <p class="text-2xl font-bold text-black">{{ $activeProperties }}+</p>
-            <p class="text-xs text-muted mt-1">{{ $totalProperties }}+ total</p>
+            <p class="text-2xl font-bold text-black">{{ $activeProperties }}</p>
+            <p class="text-xs text-muted mt-1">{{ $totalProperties }} total</p>
         </div>
         <div class="rounded-[11px] border border-border bg-white p-5">
             <p class="text-xs uppercase tracking-wide text-muted mb-1">For Sale / Rent</p>
-            <p class="text-2xl font-bold text-black">{{ $forSale }}+ / {{ $forRent }}+</p>
+            <p class="text-2xl font-bold text-black">{{ $forSale }} / {{ $forRent }}</p>
             <p class="text-xs text-muted mt-1">live listings</p>
         </div>
         <div class="rounded-[11px] border border-border bg-white p-5">
@@ -92,7 +92,7 @@
                 @foreach ($topViewed as $property)
                     <a href="{{ route('manage.properties.listings.edit', $property->id) }}" class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-gray-50 transition">
                         <p class="text-sm font-medium text-black truncate">{{ $property->title }}</p>
-                        <span class="text-xs text-muted flex-shrink-0"><i class="fa-regular fa-eye mr-1"></i>{{ number_format($property->views_count) }}+</span>
+                        <span class="text-xs text-muted flex-shrink-0"><i class="fa-regular fa-eye mr-1"></i>{{ number_format($property->views_count) }}</span>
                     </a>
                 @endforeach
             </div>
