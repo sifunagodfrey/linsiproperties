@@ -309,11 +309,11 @@
                 @endif
 
                 {{-- YouTube tour --}}
-                @if ($property->youtube_url)
+                @if ($property->youtubeEmbedUrl())
                     <div class="bg-white border border-border rounded-[11px] p-5 mb-6">
                         <h2 class="text-base font-bold text-text mb-3">Video Tour</h2>
                         <div class="aspect-video rounded-xl overflow-hidden">
-                            <iframe src="{{ str_replace('watch?v=', 'embed/', $property->youtube_url) }}" class="w-full h-full border-0" allowfullscreen loading="lazy"></iframe>
+                            <iframe src="{{ $property->youtubeEmbedUrl() }}" class="w-full h-full border-0" allowfullscreen loading="lazy"></iframe>
                         </div>
                     </div>
                 @endif

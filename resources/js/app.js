@@ -10,7 +10,6 @@ import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
-
 // =======================================================
 // GLOBAL MENU REGISTRY (fixes accordion + active state)
 // =======================================================
@@ -20,7 +19,7 @@ window.__menuRegistry = {
 };
 
 // =======================================================
-// LAYOUT STATE (Sidebar + Theme System)
+// LAYOUT STATE (Sidebar only – no theme)
 // =======================================================
 window.layout = function () {
     return {
@@ -31,54 +30,18 @@ window.layout = function () {
         collapsed: false,
 
         // -------------------
-        // Theme State
-        // -------------------
-        theme: 'system',
-        darkMode: false,
-
-        // -------------------
         // INIT
         // -------------------
         init() {
 
-            // Sidebar
+            // Restore sidebar state from localStorage
             const sidebar = localStorage.getItem('sidebar_collapsed');
             if (sidebar !== null) {
                 this.collapsed = sidebar === 'true';
             }
 
-            // Theme
-            this.theme = localStorage.getItem('theme') || 'system';
-
-            // IMPORTANT: listen to system theme changes
-            window.matchMedia('(prefers-color-scheme: dark)')
-                .addEventListener('change', () => {
-                    if (this.theme === 'system') {
-                        this.applyTheme();
-                    }
-                });
-
-            this.applyTheme();
-        },
-
-        // -------------------
-        // APPLY THEME
-        // -------------------
-        applyTheme() {
-
-            const root = document.documentElement;
-
-            if (this.theme === 'system') {
-                this.darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            } else {
-                this.darkMode = this.theme === 'dark';
-            }
-
-            // Apply class
-            root.classList.toggle('dark', this.darkMode);
-
-            // persist
-            localStorage.setItem('theme', this.theme);
+            // Always ensure dark mode is disabled
+            document.documentElement.classList.remove('dark');
         },
 
         // -------------------
@@ -87,34 +50,9 @@ window.layout = function () {
         toggleSidebar() {
             this.collapsed = !this.collapsed;
             localStorage.setItem('sidebar_collapsed', this.collapsed);
-        },
-
-        // -------------------
-        // SET THEME
-        // -------------------
-        setTheme(mode) {
-            this.theme = mode;
-            this.applyTheme();
-        },
-
-        // -------------------
-        // FIXED TOGGLE (THIS IS WHAT WAS MISSING)
-        // -------------------
-        toggleDarkMode() {
-
-            if (this.theme === 'system') {
-                this.theme = 'dark';
-            } else if (this.theme === 'dark') {
-                this.theme = 'light';
-            } else {
-                this.theme = 'dark';
-            }
-
-            this.applyTheme();
         }
     };
 };
-
 
 // =======================================================
 // MENU STATE MANAGER
@@ -186,29 +124,15 @@ window.menuState = function (key, routeMatch = false) {
     };
 };
 
-
 // =======================================================
-// CART STORE - single reactive source of truth for the badge
+// CART STORE — single reactive source of truth for the badge
 // =======================================================
 document.addEventListener('alpine:init', () => {
-    Alpine.store('cart', { count: (typeof window.__cartCount === 'number' ? window.__cartCount : 0) });
-
-    // ---------------
-    // Product rail - one-row scroller with left/right controls.
-    // Used by the homepage category and product rails.
-    // ---------------
-    Alpine.data('productRail', () => ({
-        prev() {
-            this.$refs.track.scrollBy({ left: -this.$refs.track.clientWidth * 0.9, behavior: 'smooth' });
-        },
-        next() {
-            this.$refs.track.scrollBy({ left: this.$refs.track.clientWidth * 0.9, behavior: 'smooth' });
-        },
-    }));
+    Alpine.store('cart', { count: 0 });
 });
 
 // =======================================================
-// CART ADD - intercept all add-to-cart form submissions
+// CART ADD — intercept all add-to-cart form submissions
 // =======================================================
 document.addEventListener('submit', function (e) {
     const form = e.target;
@@ -234,25 +158,8 @@ document.addEventListener('submit', function (e) {
     })
         .then(r => r.json())
         .then(data => {
-            // ---------------
-            // Write directly to the Alpine store - reactive on every page
-            // ---------------
             if (data.success) {
                 Alpine.store('cart').count = data.count;
-                showCartToast('Added to cart');
-
-                // ---------------
-                // Product-card forms become a View Cart link without a refresh
-                // ---------------
-                if (form.classList.contains('js-card-add')) {
-                    const link     = document.createElement('a');
-                    link.href      = form.dataset.cartUrl || '/cart';
-                    link.className = 'flex items-center justify-center gap-1.5 w-full text-xs font-bold ' +
-                        'text-primary border-2 border-primary bg-white hover:bg-primary hover:text-white ' +
-                        'rounded-xl py-2.5 transition';
-                    link.innerHTML = '<i class="fas fa-cart-shopping text-[10px]"></i> View Cart';
-                    form.replaceWith(link);
-                }
             }
         })
         .catch(() => {})
@@ -265,27 +172,109 @@ document.addEventListener('submit', function (e) {
 });
 
 // =======================================================
-// CART TOAST - lightweight feedback without a page refresh
+// PRODUCT CARD CART CONTROLS
+// Handles the add button and quantity stepper rendered by the shared
+// product card partial. Uses the cart add and set-quantity endpoints and
+// keeps the Alpine state on each card in sync.
 // =======================================================
-function showCartToast(message) {
-    let toast = document.getElementById('cart-toast');
+(function () {
+    const csrf = () => {
+        const el = document.querySelector('meta[name="csrf-token"]');
+        return el ? el.content : '';
+    };
 
-    if (!toast) {
-        toast = document.createElement('div');
-        toast.id        = 'cart-toast';
-        toast.className = 'fixed left-1/2 -translate-x-1/2 bottom-20 md:bottom-8 z-[9999] ' +
-            'bg-gray-900 text-white text-sm font-semibold px-5 py-3 rounded-full shadow-lg ' +
-            'flex items-center gap-2 transition-opacity duration-300 opacity-0 pointer-events-none';
-        toast.innerHTML = '<i class="fas fa-check-circle text-green-400"></i><span></span>';
-        document.body.appendChild(toast);
-    }
+    // Read/write the Alpine state bound to a card wrapper
+    const cardState = (wrap) => {
+        const root = wrap.closest('[x-data]');
+        return root && root._x_dataStack ? root._x_dataStack[0] : null;
+    };
 
-    toast.querySelector('span').textContent = message;
-    toast.classList.remove('opacity-0');
+    const post = (url, body) =>
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': csrf(),
+                'Accept': 'application/json',
+            },
+            body,
+        }).then((r) => r.json());
 
-    clearTimeout(toast._hideTimer);
-    toast._hideTimer = setTimeout(() => toast.classList.add('opacity-0'), 1800);
-}
+    const syncCount = (data) => {
+        if (data && typeof data.count !== 'undefined' && window.Alpine) {
+            Alpine.store('cart').count = data.count;
+        }
+    };
+
+    document.addEventListener('click', function (e) {
+        const wrap = e.target.closest('.js-card-cart');
+        if (!wrap) return;
+
+        const addBtn = e.target.closest('.js-cart-add');
+        const incBtn = e.target.closest('.js-cart-inc');
+        const decBtn = e.target.closest('.js-cart-dec');
+        if (!addBtn && !incBtn && !decBtn) return;
+
+        e.preventDefault();
+
+        const productId = wrap.dataset.productId;
+        const addUrl = wrap.dataset.addUrl;
+        const setUrl = wrap.dataset.setUrl;
+        const state = cardState(wrap);
+        if (!state) return;
+
+        // Add to cart: quantity 1, then switch to stepper
+        if (addBtn) {
+            const fd = new FormData();
+            fd.append('product_id', productId);
+            fd.append('quantity', '1');
+            addBtn.disabled = true;
+            post(addUrl, fd)
+                .then((data) => {
+                    if (data && data.success) {
+                        state.qty = 1;
+                        state.inCart = true;
+                        syncCount(data);
+                    }
+                })
+                .finally(() => {
+                    addBtn.disabled = false;
+                });
+            return;
+        }
+
+        // Increment
+        if (incBtn) {
+            const next = (parseInt(state.qty, 10) || 1) + 1;
+            const fd = new FormData();
+            fd.append('product_id', productId);
+            fd.append('quantity', String(next));
+            post(setUrl, fd).then((data) => {
+                if (data && data.success) {
+                    state.qty = next;
+                    syncCount(data);
+                }
+            });
+            return;
+        }
+
+        // Decrement (floor at 1; removal happens on the cart page)
+        if (decBtn) {
+            const current = parseInt(state.qty, 10) || 1;
+            if (current <= 1) return;
+            const next = current - 1;
+            const fd = new FormData();
+            fd.append('product_id', productId);
+            fd.append('quantity', String(next));
+            post(setUrl, fd).then((data) => {
+                if (data && data.success) {
+                    state.qty = next;
+                    syncCount(data);
+                }
+            });
+        }
+    });
+})();
 
 // =======================================================
 // START ALPINE

@@ -223,6 +223,27 @@ class Property extends Model
         return $max ? "{$symbol} {$min} - {$symbol} {$max}" : "{$symbol} {$min}+";
     }
 
+    // --------------- Normalize any YouTube URL format (watch, youtu.be, shorts, embed) into an embeddable URL ---------------
+    public function youtubeEmbedUrl(): ?string
+    {
+        if (!$this->youtube_url) {
+            return null;
+        }
+
+        $url = trim($this->youtube_url);
+        $videoId = null;
+
+        if (preg_match('/(?:watch\?v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/', $url, $matches)) {
+            $videoId = $matches[1];
+        }
+
+        if (!$videoId) {
+            return null;
+        }
+
+        return 'https://www.youtube.com/embed/' . $videoId;
+    }
+
     // --------------- Room and size summary line for cards ---------------
     public function quickFactsLine(): string
     {
